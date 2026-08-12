@@ -1,9 +1,9 @@
 import customtkinter as ctk
 import webbrowser
-import threading
 
 from modules.planner import process
 from modules.voice import listen
+from modules.tts import speak
 
 
 ctk.set_appearance_mode("dark")
@@ -42,7 +42,10 @@ class AURAApp(ctk.CTk):
             sticky="nsew"
         )
 
-        self.sidebar.grid_rowconfigure(5, weight=1)
+        self.sidebar.grid_rowconfigure(
+            5,
+            weight=1
+        )
 
         self.logo = ctk.CTkLabel(
             self.sidebar,
@@ -167,7 +170,9 @@ class AURAApp(ctk.CTk):
         self.status = ctk.CTkLabel(
             self.header,
             text="● Online",
-            font=ctk.CTkFont(size=13)
+            font=ctk.CTkFont(
+                size=13
+            )
         )
 
         self.status.grid(
@@ -222,7 +227,9 @@ class AURAApp(ctk.CTk):
             placeholder_text="Ask AURA anything...",
             height=48,
             border_width=0,
-            font=ctk.CTkFont(size=15)
+            font=ctk.CTkFont(
+                size=15
+            )
         )
 
         self.entry.grid(
@@ -291,7 +298,11 @@ class AURAApp(ctk.CTk):
     # NORMAL MESSAGE
     # ==========================================
 
-    def add_message(self, sender, message):
+    def add_message(
+        self,
+        sender,
+        message
+    ):
 
         outer = ctk.CTkFrame(
             self.chat_area,
@@ -353,7 +364,9 @@ class AURAApp(ctk.CTk):
             justify="left",
             anchor="w",
             wraplength=750,
-            font=ctk.CTkFont(size=14)
+            font=ctk.CTkFont(
+                size=14
+            )
         )
 
         text.pack(
@@ -372,7 +385,10 @@ class AURAApp(ctk.CTk):
     # YOUTUBE CARDS
     # ==========================================
 
-    def add_youtube_results(self, response):
+    def add_youtube_results(
+        self,
+        response
+    ):
 
         lines = response.splitlines()
 
@@ -387,10 +403,23 @@ class AURAApp(ctk.CTk):
             if not line:
                 continue
 
-            if line[:2].isdigit() and ". " in line:
+            # ==========================================
+            # FIXED YOUTUBE RESULT DETECTION
+            # ==========================================
+
+            if (
+                ". " in line
+                and line.split(
+                    ". ",
+                    1
+                )[0].isdigit()
+            ):
 
                 if current:
-                    results.append(current)
+
+                    results.append(
+                        current
+                    )
 
                 title = line.split(
                     ". ",
@@ -401,7 +430,9 @@ class AURAApp(ctk.CTk):
                     "title": title
                 }
 
-            elif line.startswith("Channel:"):
+            elif line.startswith(
+                "Channel:"
+            ):
 
                 current["channel"] = line.replace(
                     "Channel:",
@@ -409,7 +440,9 @@ class AURAApp(ctk.CTk):
                     1
                 ).strip()
 
-            elif line.startswith("Views:"):
+            elif line.startswith(
+                "Views:"
+            ):
 
                 current["views"] = line.replace(
                     "Views:",
@@ -417,7 +450,9 @@ class AURAApp(ctk.CTk):
                     1
                 ).strip()
 
-            elif line.startswith("Likes:"):
+            elif line.startswith(
+                "Likes:"
+            ):
 
                 current["likes"] = line.replace(
                     "Likes:",
@@ -425,7 +460,9 @@ class AURAApp(ctk.CTk):
                     1
                 ).strip()
 
-            elif line.startswith("Comments:"):
+            elif line.startswith(
+                "Comments:"
+            ):
 
                 current["comments"] = line.replace(
                     "Comments:",
@@ -433,7 +470,9 @@ class AURAApp(ctk.CTk):
                     1
                 ).strip()
 
-            elif line.startswith("Published:"):
+            elif line.startswith(
+                "Published:"
+            ):
 
                 current["published"] = line.replace(
                     "Published:",
@@ -441,7 +480,9 @@ class AURAApp(ctk.CTk):
                     1
                 ).strip()
 
-            elif line.startswith("Link:"):
+            elif line.startswith(
+                "Link:"
+            ):
 
                 current["link"] = line.replace(
                     "Link:",
@@ -450,7 +491,10 @@ class AURAApp(ctk.CTk):
                 ).strip()
 
         if current:
-            results.append(current)
+
+            results.append(
+                current
+            )
 
         # ==========================================
         # HEADER
@@ -490,7 +534,10 @@ class AURAApp(ctk.CTk):
     # YOUTUBE CARD
     # ==========================================
 
-    def create_youtube_card(self, video):
+    def create_youtube_card(
+        self,
+        video
+    ):
 
         card = ctk.CTkFrame(
             self.chat_area,
@@ -596,18 +643,29 @@ class AURAApp(ctk.CTk):
     # OPEN LINK
     # ==========================================
 
-    def open_link(self, url):
+    def open_link(
+        self,
+        url
+    ):
 
         if url:
-            webbrowser.open(url)
+
+            webbrowser.open(
+                url
+            )
 
     # ==========================================
     # DISPLAY RESPONSE
     # ==========================================
 
-    def display_response(self, response):
+    def display_response(
+        self,
+        response
+    ):
 
-        response = str(response)
+        response = str(
+            response
+        )
 
         if response.startswith(
             "YouTube results for"
@@ -625,10 +683,61 @@ class AURAApp(ctk.CTk):
             )
 
     # ==========================================
+    # TEXT TO SPEECH
+    # ==========================================
+
+    def speak_response(
+        self,
+        response
+    ):
+
+        if not response:
+
+            return
+
+        response = str(
+            response
+        )
+
+        # Don't read all YouTube details.
+        if response.startswith(
+            "YouTube results for"
+        ):
+
+            message = (
+                "I found some YouTube "
+                "videos for you."
+            )
+
+        else:
+
+            message = response
+
+        try:
+
+            print(
+                "AURA TTS:",
+                message
+            )
+
+            speak(
+                message
+            )
+
+        except Exception as error:
+
+            print(
+                "TTS Error:",
+                error
+            )
+
+    # ==========================================
     # SCROLL
     # ==========================================
 
-    def scroll_to_bottom(self):
+    def scroll_to_bottom(
+        self
+    ):
 
         try:
 
@@ -644,11 +753,15 @@ class AURAApp(ctk.CTk):
     # SEND MESSAGE
     # ==========================================
 
-    def send_message(self, event=None):
+    def send_message(
+        self,
+        event=None
+    ):
 
         prompt = self.entry.get().strip()
 
         if not prompt:
+
             return
 
         self.entry.delete(
@@ -664,7 +777,10 @@ class AURAApp(ctk.CTk):
     # PROCESS PROMPT
     # ==========================================
 
-    def process_prompt(self, prompt):
+    def process_prompt(
+        self,
+        prompt
+    ):
 
         self.add_message(
             "You",
@@ -702,6 +818,14 @@ class AURAApp(ctk.CTk):
                 reply
             )
 
+            # ==========================================
+            # SPEAK RESPONSE
+            # ==========================================
+
+            self.speak_response(
+                reply
+            )
+
             self.status.configure(
                 text="● Online"
             )
@@ -710,14 +834,29 @@ class AURAApp(ctk.CTk):
 
             thinking.destroy()
 
+            error_message = (
+                f"Something went wrong:\n{error}"
+            )
+
             self.add_message(
                 "AURA",
-                f"Something went wrong:\n{error}"
+                error_message
             )
 
             self.status.configure(
                 text="● Error"
             )
+
+            # Speak error too
+            try:
+
+                self.speak_response(
+                    error_message
+                )
+
+            except:
+
+                pass
 
         self.send_button.configure(
             state="normal"
@@ -733,9 +872,12 @@ class AURAApp(ctk.CTk):
     # START VOICE
     # ==========================================
 
-    def start_voice(self):
+    def start_voice(
+        self
+    ):
 
         if self.is_listening:
+
             return
 
         self.is_listening = True
@@ -758,18 +900,24 @@ class AURAApp(ctk.CTk):
             "🎤 Listening..."
         )
 
-        thread = threading.Thread(
+        thread = ctk.CTkFrame
+
+        import threading
+
+        worker = threading.Thread(
             target=self.voice_worker,
             daemon=True
         )
 
-        thread.start()
+        worker.start()
 
     # ==========================================
     # VOICE WORKER
     # ==========================================
 
-    def voice_worker(self):
+    def voice_worker(
+        self
+    ):
 
         try:
 
@@ -795,7 +943,10 @@ class AURAApp(ctk.CTk):
     # VOICE RESULT
     # ==========================================
 
-    def voice_result(self, prompt):
+    def voice_result(
+        self,
+        prompt
+    ):
 
         self.is_listening = False
 
@@ -838,7 +989,10 @@ class AURAApp(ctk.CTk):
     # VOICE ERROR
     # ==========================================
 
-    def voice_error(self, error):
+    def voice_error(
+        self,
+        error
+    ):
 
         self.is_listening = False
 
@@ -855,16 +1009,22 @@ class AURAApp(ctk.CTk):
             text="● Error"
         )
 
+        error_message = (
+            f"Voice error:\n{error}"
+        )
+
         self.add_message(
             "AURA",
-            f"Voice error:\n{error}"
+            error_message
         )
 
     # ==========================================
     # NEW CHAT
     # ==========================================
 
-    def new_chat(self):
+    def new_chat(
+        self
+    ):
 
         for widget in self.chat_area.winfo_children():
 
@@ -879,7 +1039,9 @@ class AURAApp(ctk.CTk):
     # SETTINGS
     # ==========================================
 
-    def show_settings(self):
+    def show_settings(
+        self
+    ):
 
         settings = ctk.CTkToplevel(
             self
@@ -935,7 +1097,10 @@ class AURAApp(ctk.CTk):
     # THEME
     # ==========================================
 
-    def change_theme(self, value):
+    def change_theme(
+        self,
+        value
+    ):
 
         ctk.set_appearance_mode(
             value.lower()

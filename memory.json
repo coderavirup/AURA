@@ -86,5 +86,109 @@
     {
         "role": "AURA",
         "text": "Hello Avirup! \n\nCould you clarify what you mean by \"order\"? Are you asking about a specific concept (like mathematical order, sorting in programming, or sequential order), or did you mean something else? Let me know how I can help!"
+    },
+    {
+        "role": "User",
+        "text": "hello aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hello Avirup! How can I help you today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! How can I help you today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! How can I help you right now?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! Still here and ready whenever you are. What can I help you with today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! I'm right here whenever you're ready. What's on your mind?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! Ready when you are—is there something specific on your mind, or just checking in?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 😄 Caught in a loop, or is there something I can help you with today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 👋 Still here and ready when you are! What can I do for you today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 😄 Echo... echo! \n\nWhenever you're ready, I'm all ears. What can I help you with?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 😊 Still here and ready to go whenever you are. What can I help you with?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 😄 Still right here! Is your 'Enter' key stuck, or are you testing my responses? \n\nWhenever you're ready, fire away—what can I do for you?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 🔁 Ping! Still standing by whenever you're ready. What's on your mind today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Pong! 🏓 Connection confirmed! \n\nWhenever you're ready, Avirup, I'm right here. What's on your mind?"
     }
 ]
