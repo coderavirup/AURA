@@ -190,5 +190,29 @@
     {
         "role": "AURA",
         "text": "Pong! 🏓 Connection confirmed! \n\nWhenever you're ready, Avirup, I'm right here. What's on your mind?"
+    },
+    {
+        "role": "User",
+        "text": "hey  aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 🚀 Signal received loud and clear! Ready whenever you are—what can I help you with?"
+    },
+    {
+        "role": "User",
+        "text": "hey"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 👋 Still here and ready whenever you are. What can I help you with today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 🎯 Still right here and ready whenever you want to dive into a topic! What can I help you with today?"
     }
 ]

@@ -8,7 +8,7 @@ from modules.browser import browser_action
 from modules.files import list_files
 from modules.github import github_search
 from modules.calculator import calculate
-from modules.task_manager import process_task_request
+from modules.agent import run_agent
 
 
 def get_desktop_path():
@@ -53,7 +53,7 @@ def process(prompt):
         for word in multi_step_words
     ):
 
-        result = process_task_request(
+        result = run_agent(
             prompt
         )
 

@@ -2,7 +2,6 @@ import os
 import webbrowser
 from urllib.parse import quote
 
-from modules.browser import browser_action
 from modules.youtube import youtube_search
 from modules.github import github_search
 from modules.weather import get_weather
@@ -11,29 +10,194 @@ from modules.calculator import calculate
 from modules.commands import execute_command
 
 
-def execute_task(task):
+# =========================================================
+# TOOL: GOOGLE SEARCH
+# =========================================================
 
-    task = task.strip()
+def google_search(query):
+
+    query = query.strip()
+
+    if not query:
+        return "What should I search for?"
+
+    url = (
+        "https://www.google.com/search?q="
+        + quote(query)
+    )
+
+    webbrowser.open(url)
+
+    return f"Searching Google for: {query}"
+
+
+# =========================================================
+# TOOL: YOUTUBE SEARCH
+# =========================================================
+
+def search_youtube(query):
+
+    query = query.strip()
+
+    if not query:
+        return "Please tell me what to search on YouTube."
+
+    return youtube_search(query)
+
+
+# =========================================================
+# TOOL: GITHUB SEARCH
+# =========================================================
+
+def search_github(query):
+
+    query = query.strip()
+
+    if not query:
+        return "Please tell me what to search on GitHub."
+
+    return github_search(query)
+
+
+# =========================================================
+# TOOL: WEATHER
+# =========================================================
+
+def search_weather(location):
+
+    location = location.strip()
+
+    if not location:
+        return "Please tell me the city."
+
+    return get_weather(location)
+
+
+# =========================================================
+# TOOL: CALCULATOR
+# =========================================================
+
+def use_calculator(expression):
+
+    expression = expression.strip()
+
+    if not expression:
+        return "Please provide a calculation."
+
+    return calculate(expression)
+
+
+# =========================================================
+# TOOL: FILE SYSTEM
+# =========================================================
+
+def get_folder_path(folder):
+
+    folder = folder.lower().strip()
+
+    home = os.path.expanduser("~")
+
+    if folder in ["", "desktop"]:
+
+        possible_paths = [
+
+            os.path.join(
+                home,
+                "Desktop"
+            ),
+
+            os.path.join(
+                home,
+                "OneDrive",
+                "Desktop"
+            )
+        ]
+
+        for path in possible_paths:
+
+            if os.path.exists(path):
+                return path
+
+        return None
+
+    if folder == "downloads":
+
+        return os.path.join(
+            home,
+            "Downloads"
+        )
+
+    if folder == "documents":
+
+        return os.path.join(
+            home,
+            "Documents"
+        )
+
+    return folder
+
+
+def list_folder(folder):
+
+    path = get_folder_path(folder)
+
+    if not path:
+        return "Desktop folder not found."
+
+    return list_files(path)
+
+
+# =========================================================
+# TASK NORMALIZATION
+# =========================================================
+
+def clean_query(text, phrases):
+
+    query = text.lower().strip()
+
+    for phrase in phrases:
+
+        if query.startswith(phrase):
+
+            query = query[
+                len(phrase):
+            ].strip()
+
+            break
+
+    return " ".join(
+        query.split()
+    )
+
+
+# =========================================================
+# SINGLE TASK EXECUTION
+# =========================================================
+
+def execute_task(task):
 
     if not task:
         return "Empty task."
 
+    task = task.strip()
+
     text = task.lower().strip()
 
-    # ==========================================
+    # -----------------------------------------------------
     # OPEN COMMAND
-    # ==========================================
+    # -----------------------------------------------------
 
     result = execute_command(task)
 
     if result:
         return result
 
-    # ==========================================
+    # -----------------------------------------------------
     # GOOGLE / WEB SEARCH
-    # ==========================================
+    # -----------------------------------------------------
 
     search_phrases = [
+
         "search google for",
         "search google",
         "search web for",
@@ -49,29 +213,19 @@ def execute_task(task):
 
         if text.startswith(phrase):
 
-            query = text.replace(
-                phrase,
-                "",
-                1
-            ).strip()
-
-            if not query:
-                return "What should I search for?"
-
-            url = (
-                "https://www.google.com/search?q="
-                + quote(query)
+            query = clean_query(
+                text,
+                [phrase]
             )
 
-            webbrowser.open(url)
+            return google_search(query)
 
-            return f"Searching Google for: {query}"
-
-    # ==========================================
-    # YOUTUBE SEARCH
-    # ==========================================
+    # -----------------------------------------------------
+    # YOUTUBE DIRECT SEARCH
+    # -----------------------------------------------------
 
     youtube_search_phrases = [
+
         "search youtube for",
         "search youtube",
         "search on youtube",
@@ -83,37 +237,19 @@ def execute_task(task):
 
         if text.startswith(phrase):
 
-            query = text.replace(
-                phrase,
-                "",
-                1
-            ).strip()
-
-            if not query:
-
-                return (
-                    "Please tell me what "
-                    "to search on YouTube."
-                )
-
-            # Open YouTube search directly
-            url = (
-                "https://www.youtube.com/results?search_query="
-                + quote(query)
+            query = clean_query(
+                text,
+                [phrase]
             )
 
-            webbrowser.open(url)
+            return search_youtube(query)
 
-            return (
-                f"Searching YouTube for: "
-                f"{query}"
-            )
-
-    # ==========================================
-    # YOUTUBE VIDEO RECOMMENDATIONS
-    # ==========================================
+    # -----------------------------------------------------
+    # YOUTUBE RECOMMENDATIONS
+    # -----------------------------------------------------
 
     youtube_words = [
+
         "video",
         "videos",
         "tutorial",
@@ -130,9 +266,8 @@ def execute_task(task):
         for word in youtube_words
     ):
 
-        query = text
-
         phrases = [
+
             "find videos for",
             "find videos about",
             "show me videos for",
@@ -157,6 +292,8 @@ def execute_task(task):
             "course"
         ]
 
+        query = text
+
         for phrase in phrases:
 
             query = query.replace(
@@ -170,20 +307,19 @@ def execute_task(task):
 
         if query:
 
-            return youtube_search(
-                query
-            )
+            return search_youtube(query)
 
         return (
             "Please tell me what "
             "you want to learn."
         )
 
-    # ==========================================
+    # -----------------------------------------------------
     # GITHUB
-    # ==========================================
+    # -----------------------------------------------------
 
     github_words = [
+
         "github",
         "repository",
         "repositories",
@@ -196,9 +332,8 @@ def execute_task(task):
         for word in github_words
     ):
 
-        query = text
-
         phrases = [
+
             "search github for",
             "search github",
             "find github repositories for",
@@ -212,6 +347,8 @@ def execute_task(task):
             "github"
         ]
 
+        query = text
+
         for phrase in phrases:
 
             query = query.replace(
@@ -225,27 +362,24 @@ def execute_task(task):
 
         if query:
 
-            return github_search(
-                query
-            )
+            return search_github(query)
 
         return (
             "Please tell me what "
             "you want to search on GitHub."
         )
 
-    # ==========================================
+    # -----------------------------------------------------
     # WEATHER
-    # ==========================================
+    # -----------------------------------------------------
 
     if (
         "weather" in text
         or "temperature" in text
     ):
 
-        location = text
-
         phrases = [
+
             "what is the weather in",
             "what is the weather at",
             "what's the weather in",
@@ -254,6 +388,8 @@ def execute_task(task):
             "weather at",
             "weather"
         ]
+
+        location = text
 
         for phrase in phrases:
 
@@ -266,19 +402,14 @@ def execute_task(task):
             location.split()
         )
 
-        if location:
+        return search_weather(location)
 
-            return get_weather(
-                location
-            )
-
-        return "Please tell me the city."
-
-    # ==========================================
+    # -----------------------------------------------------
     # CALCULATOR
-    # ==========================================
+    # -----------------------------------------------------
 
     calculator_words = [
+
         "calculate",
         "compute",
         "solve"
@@ -288,25 +419,20 @@ def execute_task(task):
 
         if text.startswith(word):
 
-            expression = text.replace(
-                word,
-                "",
-                1
-            ).strip()
+            expression = text[
+                len(word):
+            ].strip()
 
-            if expression:
+            return use_calculator(
+                expression
+            )
 
-                return calculate(
-                    expression
-                )
-
-            return "Please provide a calculation."
-
-    # ==========================================
+    # -----------------------------------------------------
     # FILES
-    # ==========================================
+    # -----------------------------------------------------
 
     file_words = [
+
         "list files",
         "show files",
         "files in"
@@ -319,97 +445,190 @@ def execute_task(task):
 
         folder = text
 
-        folder = folder.replace(
+        phrases = [
+
             "list files in",
-            ""
-        )
-
-        folder = folder.replace(
             "list files",
-            ""
-        )
-
-        folder = folder.replace(
             "show files in",
-            ""
-        )
-
-        folder = folder.replace(
             "show files",
-            ""
-        )
+            "files in"
+        ]
 
-        folder = folder.replace(
-            "files in",
-            ""
-        )
+        for phrase in phrases:
+
+            folder = folder.replace(
+                phrase,
+                ""
+            )
 
         folder = " ".join(
             folder.split()
         )
 
-        if folder in [
-            "",
-            "desktop"
-        ]:
-
-            possible_paths = [
-
-                os.path.join(
-                    os.path.expanduser("~"),
-                    "Desktop"
-                ),
-
-                os.path.join(
-                    os.path.expanduser("~"),
-                    "OneDrive",
-                    "Desktop"
-                )
-            ]
-
-            for path in possible_paths:
-
-                if os.path.exists(path):
-
-                    return list_files(
-                        path
-                    )
-
-            return "Desktop folder not found."
-
-        if folder == "downloads":
-
-            path = os.path.join(
-                os.path.expanduser("~"),
-                "Downloads"
-            )
-
-            return list_files(path)
-
-        if folder == "documents":
-
-            path = os.path.join(
-                os.path.expanduser("~"),
-                "Documents"
-            )
-
-            return list_files(path)
-
-        return list_files(folder)
+        return list_folder(folder)
 
     return None
 
 
+# =========================================================
+# SMART TASK SPLITTER
+# =========================================================
+
 def split_tasks(prompt):
+
+    if not prompt:
+        return []
 
     text = prompt.strip()
     lower_text = text.lower()
 
-    # ==========================================
-    # AND THEN
-    # ==========================================
+    # =====================================================
+    # YOUTUBE + GITHUB
+    # =====================================================
+
+    if (
+        "youtube" in lower_text
+        and
+        "github" in lower_text
+    ):
+
+        youtube_index = lower_text.find(
+            "youtube"
+        )
+
+        github_index = lower_text.find(
+            "github"
+        )
+
+        # -----------------------------------------------
+        # YOUTUBE FIRST
+        # -----------------------------------------------
+
+        if youtube_index < github_index:
+
+            first_part = text[
+                :github_index
+            ].strip()
+
+            second_part = text[
+                github_index:
+            ].strip()
+
+        # -----------------------------------------------
+        # GITHUB FIRST
+        # -----------------------------------------------
+
+        else:
+
+            first_part = text[
+                :youtube_index
+            ].strip()
+
+            second_part = text[
+                youtube_index:
+            ].strip()
+
+        # -----------------------------------------------
+        # REMOVE CONNECTING WORDS
+        # -----------------------------------------------
+
+        connectors = [
+
+            " and ",
+            " then ",
+            " after that ",
+            " followed by "
+        ]
+
+        for connector in connectors:
+
+            if connector in first_part.lower():
+
+                index = first_part.lower().rfind(
+                    connector
+                )
+
+                first_part = (
+                    first_part[:index]
+                    .strip()
+                )
+
+        for connector in connectors:
+
+            if connector in second_part.lower():
+
+                index = second_part.lower().find(
+                    connector
+                )
+
+                second_part = (
+                    second_part[
+                        index + len(connector):
+                    ]
+                    .strip()
+                )
+
+        # -----------------------------------------------
+        # ADD PROPER SEARCH COMMANDS
+        # -----------------------------------------------
+
+        if not first_part.lower().startswith(
+            (
+                "search youtube",
+                "youtube",
+                "search github",
+                "github"
+            )
+        ):
+
+            if youtube_index < github_index:
+
+                first_part = (
+                    "search youtube for "
+                    + first_part
+                )
+
+            else:
+
+                first_part = (
+                    "search github for "
+                    + first_part
+                )
+
+        if not second_part.lower().startswith(
+            (
+                "search youtube",
+                "youtube",
+                "search github",
+                "github"
+            )
+        ):
+
+            if youtube_index < github_index:
+
+                second_part = (
+                    "search github for "
+                    + second_part
+                )
+
+            else:
+
+                second_part = (
+                    "search youtube for "
+                    + second_part
+                )
+
+        return [
+            first_part,
+            second_part
+        ]
+
+    # =====================================================
+    # GENERAL SEQUENTIAL TASKS
+    # =====================================================
 
     separators = [
+
         " and then ",
         " then ",
         " after that ",
@@ -418,11 +637,11 @@ def split_tasks(prompt):
 
     for separator in separators:
 
-        parts = lower_text.split(
-            separator
-        )
+        if separator in lower_text:
 
-        if len(parts) > 1:
+            parts = lower_text.split(
+                separator
+            )
 
             tasks = []
 
@@ -431,21 +650,21 @@ def split_tasks(prompt):
                 part = part.strip()
 
                 if part:
-
                     tasks.append(part)
 
             if len(tasks) > 1:
 
                 return tasks
 
-    # ==========================================
-    # OPEN X AND SEARCH FOR Y
-    # ==========================================
+    # =====================================================
+    # SEARCH AFTER OPENING SOMETHING
+    # =====================================================
 
     search_markers = [
+
         " and search for ",
-        " and search ",
         " and google search for ",
+        " and search ",
         " and google search "
     ]
 
@@ -457,82 +676,59 @@ def split_tasks(prompt):
                 marker
             )
 
-            first_task = text[:index].strip()
+            first_task = text[
+                :index
+            ].strip()
 
             second_task = text[
                 index + len(marker):
             ].strip()
 
             if (
-                first_task
-                and second_task
+                not first_task
+                or
+                not second_task
             ):
+                continue
 
-                # Determine whether this is
-                # Google or YouTube search
+            if "youtube" in first_task.lower():
 
-                if (
-                    "youtube" in first_task.lower()
-                    or
-                    "youtube" in second_task.lower()
-                ):
+                second_task = (
+                    "search youtube for "
+                    + second_task
+                )
 
-                    second_task = (
-                        "search youtube for "
-                        + second_task
-                    )
+            else:
 
-                else:
-
-                    second_task = (
-                        "search google for "
-                        + second_task
-                    )
-
-                return [
-                    first_task,
-                    second_task
-                ]
-
-    # ==========================================
-    # OPEN X AND SEARCH Y
-    # ==========================================
-
-    if " and search " in lower_text:
-
-        index = lower_text.find(
-            " and search "
-        )
-
-        first_task = text[:index].strip()
-
-        second_task = text[
-            index + len(" and search "):
-        ].strip()
-
-        if (
-            first_task
-            and second_task
-        ):
-
-            second_task = (
-                "search google for "
-                + second_task
-            )
+                second_task = (
+                    "search google for "
+                    + second_task
+                )
 
             return [
                 first_task,
                 second_task
             ]
 
+    # =====================================================
+    # SINGLE TASK
+    # =====================================================
+
     return [text]
 
+
+# =========================================================
+# EXECUTE MULTIPLE TASKS
+# =========================================================
 
 def execute_tasks(tasks):
 
     results = []
 
-    for task in tasks:
+    for index, task in enumerate(
+        tasks,
+        start=1
+    ):
 
         result = execute_task(
             task
@@ -541,7 +737,14 @@ def execute_tasks(tasks):
         if result:
 
             results.append(
-                result
+                f"Task {index}: {result}"
+            )
+
+        else:
+
+            results.append(
+                f"Task {index}: "
+                f"I couldn't complete this task."
             )
 
     if not results:
@@ -553,17 +756,41 @@ def execute_tasks(tasks):
     )
 
 
+# =========================================================
+# MAIN TASK ENTRY POINT
+# =========================================================
+
 def process_task_request(prompt):
+
+    if not prompt:
+
+        return (
+            "Please tell me what "
+            "you want me to do."
+        )
 
     tasks = split_tasks(
         prompt
     )
 
+    if not tasks:
+
+        return (
+            "I couldn't determine "
+            "the tasks."
+        )
+
     if len(tasks) == 1:
 
-        return execute_task(
+        result = execute_task(
             tasks[0]
         )
+
+        if result:
+
+            return result
+
+        return None
 
     return execute_tasks(
         tasks
