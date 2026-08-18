@@ -655,6 +655,101 @@ class AURAApp(ctk.CTk):
             )
 
     # ==========================================
+    # RESPONSE HELPERS
+    # ==========================================
+
+    def get_clean_task_results(
+        self,
+        response
+    ):
+
+        """
+        Remove internal Task 1 / Task 2 labels from
+        the user-facing response.
+
+        AURA can still use the raw result internally,
+        but the UI should never expose the agent's
+        execution steps to the user.
+        """
+
+        response = str(response or "").strip()
+
+        if not response:
+            return []
+
+        lines = response.splitlines()
+
+        cleaned = []
+        current = []
+
+        for line in lines:
+
+            stripped = line.strip()
+
+            if stripped.lower().startswith("task ") and ":" in stripped:
+
+                if current:
+                    cleaned.append(
+                        "\n".join(current).strip()
+                    )
+                    current = []
+
+                current.append(
+                    stripped.split(":", 1)[1].strip()
+                )
+
+            else:
+
+                current.append(line)
+
+        if current:
+            cleaned.append(
+                "\n".join(current).strip()
+            )
+
+        return [
+            item
+            for item in cleaned
+            if item
+        ]
+
+    def find_youtube_results(
+        self,
+        response
+    ):
+
+        """
+        Find YouTube result blocks even when they are
+        wrapped inside Task 1 / Task 2 output.
+        """
+
+        response = str(response or "")
+
+        marker = "YouTube results for"
+
+        start = response.find(marker)
+
+        if start == -1:
+            return None
+
+        youtube_text = response[start:]
+
+        return youtube_text.strip()
+
+    def is_multi_step_response(
+        self,
+        response
+    ):
+
+        response = str(response or "").strip()
+
+        return (
+            response.lower().startswith("task 1:")
+            or "\n\ntask " in response.lower()
+            or "\ntask " in response.lower()
+        )
+
+    # ==========================================
     # DISPLAY RESPONSE
     # ==========================================
 
@@ -664,8 +759,64 @@ class AURAApp(ctk.CTk):
     ):
 
         response = str(
+            response or ""
+        ).strip()
+
+        if not response:
+            self.add_message(
+                "AURA",
+                "I couldn't complete that request."
+            )
+            return
+
+        # --------------------------------------------------
+        # MULTI-STEP RESPONSE
+        # --------------------------------------------------
+        #
+        # The agent may return:
+        #
+        # Task 1: Opening YouTube...
+        #
+        # Task 2: YouTube results for machine learning
+        # 1. ...
+        # Link: ...
+        #
+        # The user should NEVER see those internal labels.
+        # We extract useful visual results and replace the
+        # rest with a natural assistant message.
+        # --------------------------------------------------
+
+        if self.is_multi_step_response(
             response
-        )
+        ):
+
+            youtube_results = self.find_youtube_results(
+                response
+            )
+
+            if youtube_results:
+
+                self.add_youtube_results(
+                    youtube_results
+                )
+
+                self.add_message(
+                    "AURA",
+                    "Done — I found some YouTube videos for you."
+                )
+
+                return
+
+            self.add_message(
+                "AURA",
+                "Done — I completed the requested tasks."
+            )
+
+            return
+
+        # --------------------------------------------------
+        # NORMAL YOUTUBE RESPONSE
+        # --------------------------------------------------
 
         if response.startswith(
             "YouTube results for"
@@ -675,12 +826,16 @@ class AURAApp(ctk.CTk):
                 response
             )
 
-        else:
+            return
 
-            self.add_message(
-                "AURA",
-                response
-            )
+        # --------------------------------------------------
+        # NORMAL RESPONSE
+        # --------------------------------------------------
+
+        self.add_message(
+            "AURA",
+            response
+        )
 
     # ==========================================
     # TEXT TO SPEECH
@@ -696,11 +851,40 @@ class AURAApp(ctk.CTk):
             return
 
         response = str(
-            response
-        )
+            response or ""
+        ).strip()
 
-        # Don't read all YouTube details.
-        if response.startswith(
+        # --------------------------------------------------
+        # MULTI-STEP RESPONSE
+        # --------------------------------------------------
+
+        if self.is_multi_step_response(
+            response
+        ):
+
+            youtube_results = self.find_youtube_results(
+                response
+            )
+
+            if youtube_results:
+
+                message = (
+                    "Done. I found some "
+                    "YouTube videos for you."
+                )
+
+            else:
+
+                message = (
+                    "Done. I completed "
+                    "the requested tasks."
+                )
+
+        # --------------------------------------------------
+        # YOUTUBE RESPONSE
+        # --------------------------------------------------
+
+        elif response.startswith(
             "YouTube results for"
         ):
 
@@ -708,6 +892,10 @@ class AURAApp(ctk.CTk):
                 "I found some YouTube "
                 "videos for you."
             )
+
+        # --------------------------------------------------
+        # NORMAL RESPONSE
+        # --------------------------------------------------
 
         else:
 

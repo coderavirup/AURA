@@ -11,13 +11,19 @@ from modules.calculator import calculate
 from modules.agent import run_agent
 
 
+# =========================================================
+# DESKTOP PATH
+# =========================================================
+
 def get_desktop_path():
 
     possible_paths = [
+
         os.path.join(
             os.path.expanduser("~"),
             "Desktop"
         ),
+
         os.path.join(
             os.path.expanduser("~"),
             "OneDrive",
@@ -33,25 +39,86 @@ def get_desktop_path():
     return possible_paths[0]
 
 
-def process(prompt):
+# =========================================================
+# MULTI-STEP DETECTION
+# =========================================================
 
-    text = prompt.lower().strip()
+def is_multi_step_request(text):
 
-    # ==========================================
-    # MULTI-STEP TASKS
-    # ==========================================
+    text = text.lower().strip()
 
-    multi_step_words = [
-        " and ",
+    # These phrases strongly indicate sequential actions.
+    strong_markers = [
+
+        " and then ",
         " then ",
         " after that ",
         " followed by "
     ]
 
     if any(
-        word in text
-        for word in multi_step_words
+        marker in text
+        for marker in strong_markers
     ):
+        return True
+
+    # "and search" is also a strong multi-action pattern.
+    search_markers = [
+
+        " and search for ",
+        " and search ",
+        " and google search for ",
+        " and google search "
+    ]
+
+    if any(
+        marker in text
+        for marker in search_markers
+    ):
+        return True
+
+    # Explicit combinations of different services.
+    services = []
+
+    if "youtube" in text:
+        services.append("youtube")
+
+    if "github" in text:
+        services.append("github")
+
+    if (
+        "google" in text
+        or "web search" in text
+        or "search the web" in text
+    ):
+        services.append("google")
+
+    if "weather" in text:
+        services.append("weather")
+
+    # More than one service normally means more than one task.
+    if len(services) >= 2:
+        return True
+
+    return False
+
+
+# =========================================================
+# MAIN PLANNER
+# =========================================================
+
+def process(prompt):
+
+    if not prompt:
+        return "Please tell me what you want me to do."
+
+    text = prompt.lower().strip()
+
+    # =====================================================
+    # MULTI-STEP TASKS
+    # =====================================================
+
+    if is_multi_step_request(text):
 
         result = run_agent(
             prompt
@@ -60,65 +127,50 @@ def process(prompt):
         if result:
             return result
 
-    # ==========================================
+    # =====================================================
     # DIRECT COMMANDS
-    # ==========================================
+    # =====================================================
 
-    command = execute_command(prompt)
+    command = execute_command(
+        prompt
+    )
 
     if command:
         return command
 
-    # ==========================================
+    # =====================================================
     # CALCULATOR
-    # ==========================================
+    # =====================================================
 
     calculator_phrases = [
+
         "calculate ",
         "compute ",
         "solve "
     ]
 
-    if any(
-        text.startswith(word)
-        for word in calculator_phrases
-    ):
+    for phrase in calculator_phrases:
 
-        expression = text
+        if text.startswith(phrase):
 
-        expression = expression.replace(
-            "calculate ",
-            "",
-            1
-        )
+            expression = text[
+                len(phrase):
+            ].strip()
 
-        expression = expression.replace(
-            "compute ",
-            "",
-            1
-        )
+            if expression:
 
-        expression = expression.replace(
-            "solve ",
-            "",
-            1
-        )
+                return calculate(
+                    expression
+                )
 
-        expression = expression.strip()
+            return "Please provide a calculation."
 
-        if expression:
-
-            return calculate(
-                expression
-            )
-
-        return "Please provide a calculation."
-
-    # ==========================================
+    # =====================================================
     # BROWSER
-    # ==========================================
+    # =====================================================
 
     browser_words = [
+
         "open google",
         "open youtube",
         "open github",
@@ -141,11 +193,12 @@ def process(prompt):
             prompt
         )
 
-    # ==========================================
+    # =====================================================
     # GITHUB
-    # ==========================================
+    # =====================================================
 
     github_words = [
+
         "github",
         "git hub",
         "repository",
@@ -162,6 +215,7 @@ def process(prompt):
         query = text
 
         phrases = [
+
             "search github for",
             "search github",
             "find github repositories for",
@@ -171,6 +225,7 @@ def process(prompt):
             "github repository",
             "github repos",
             "github repo",
+            "git hub",
             "github"
         ]
 
@@ -181,7 +236,9 @@ def process(prompt):
                 ""
             )
 
-        query = query.strip()
+        query = " ".join(
+            query.split()
+        )
 
         if query:
 
@@ -194,11 +251,12 @@ def process(prompt):
             "you want to search on GitHub."
         )
 
-    # ==========================================
+    # =====================================================
     # FILES
-    # ==========================================
+    # =====================================================
 
     file_words = [
+
         "list files",
         "show files",
         "files in",
@@ -211,30 +269,34 @@ def process(prompt):
         for word in file_words
     ):
 
-        folder = (
-            text
-            .replace(
-                "list files in",
-                ""
-            )
-            .replace(
-                "list files",
-                ""
-            )
-            .replace(
-                "show files in",
-                ""
-            )
-            .replace(
-                "show files",
-                ""
-            )
-            .replace(
-                "files in",
-                ""
-            )
-            .strip()
+        folder = text
+
+        folder = folder.replace(
+            "list files in",
+            ""
         )
+
+        folder = folder.replace(
+            "list files",
+            ""
+        )
+
+        folder = folder.replace(
+            "show files in",
+            ""
+        )
+
+        folder = folder.replace(
+            "show files",
+            ""
+        )
+
+        folder = folder.replace(
+            "files in",
+            ""
+        )
+
+        folder = folder.strip()
 
         if folder == "desktop":
 
@@ -262,11 +324,12 @@ def process(prompt):
             folder
         )
 
-    # ==========================================
+    # =====================================================
     # YOUTUBE
-    # ==========================================
+    # =====================================================
 
     youtube_words = [
+
         "youtube",
         "video",
         "videos",
@@ -277,6 +340,7 @@ def process(prompt):
     ]
 
     learning_words = [
+
         "learn",
         "study",
         "tutorial",
@@ -303,18 +367,29 @@ def process(prompt):
         query = text
 
         phrases = [
+
             "search youtube for",
+            "search youtube",
             "search on youtube",
-            "youtube",
+            "youtube search for",
+            "youtube search",
             "suggest me some videos",
             "suggest some videos",
             "recommend some videos",
             "recommend videos",
+            "find videos for",
+            "find videos about",
+            "show me videos for",
+            "show me videos about",
             "i want to learn",
             "i want to study",
+            "i want to watch",
             "teach me",
+            "help me learn",
+            "help me study",
             "learn",
-            "study"
+            "study",
+            "youtube"
         ]
 
         for phrase in phrases:
@@ -324,7 +399,9 @@ def process(prompt):
                 ""
             )
 
-        query = query.strip()
+        query = " ".join(
+            query.split()
+        )
 
         if query:
 
@@ -337,9 +414,9 @@ def process(prompt):
             "you want to search on YouTube."
         )
 
-    # ==========================================
+    # =====================================================
     # WEATHER
-    # ==========================================
+    # =====================================================
 
     if (
         "weather" in text
@@ -349,27 +426,29 @@ def process(prompt):
 
         location = text
 
-        location = location.replace(
+        phrases = [
+
             "what is the weather in",
-            ""
-        )
-
-        location = location.replace(
-            "what is the weather",
-            ""
-        )
-
-        location = location.replace(
+            "what is the weather at",
+            "what's the weather in",
+            "what's the weather at",
             "weather in",
-            ""
-        )
+            "weather at",
+            "what is the temperature in",
+            "temperature in",
+            "weather"
+        ]
 
-        location = location.replace(
-            "weather",
-            ""
-        )
+        for phrase in phrases:
 
-        location = location.strip()
+            location = location.replace(
+                phrase,
+                ""
+            )
+
+        location = " ".join(
+            location.split()
+        )
 
         if location:
 
@@ -379,9 +458,9 @@ def process(prompt):
 
         return "Please tell me the city."
 
-    # ==========================================
+    # =====================================================
     # NORMAL AI CHAT
-    # ==========================================
+    # =====================================================
 
     return ask_ai(
         prompt
