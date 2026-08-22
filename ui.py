@@ -718,21 +718,38 @@ class AURAApp(ctk.CTk):
         response
     ):
 
-        """
-        Find YouTube result blocks even when they are
-        wrapped inside Task 1 / Task 2 output.
-        """
-
         response = str(response or "")
 
         marker = "YouTube results for"
 
-        start = response.find(marker)
+        start = response.lower().find(
+            marker.lower()
+        )
 
         if start == -1:
             return None
 
         youtube_text = response[start:]
+
+        # Only pass the YouTube block to the card parser.
+        stop_markers = [
+            "\nSearching Google for:",
+            "\nGitHub results for",
+            "\nWeather in"
+        ]
+
+        positions = []
+
+        for stop_marker in stop_markers:
+            position = youtube_text.lower().find(
+                stop_marker.lower()
+            )
+
+            if position != -1:
+                positions.append(position)
+
+        if positions:
+            youtube_text = youtube_text[:min(positions)]
 
         return youtube_text.strip()
 
@@ -743,11 +760,33 @@ class AURAApp(ctk.CTk):
 
         response = str(response or "").strip()
 
-        return (
-            response.lower().startswith("task 1:")
-            or "\n\ntask " in response.lower()
-            or "\ntask " in response.lower()
-        )
+        if not response:
+            return False
+
+        lower = response.lower()
+
+        # The current task_manager no longer adds Task 1 / Task 2
+        # labels. A YouTube result block can therefore appear after
+        # another action such as "Opening YouTube".
+        if "youtube results for" in lower:
+            return True
+
+        # Keep compatibility with the older labelled format.
+        if (
+            lower.startswith("task 1:")
+            or "\n\ntask " in lower
+            or "\ntask " in lower
+        ):
+            return True
+
+        # Other multi-tool output without Task labels.
+        markers = [
+            "searching google for:",
+            "github results for",
+            "weather in",
+        ]
+
+        return sum(marker in lower for marker in markers) >= 2
 
     # ==========================================
     # DISPLAY RESPONSE

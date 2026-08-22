@@ -214,5 +214,21 @@
     {
         "role": "AURA",
         "text": "Hey Avirup! 🎯 Still right here and ready whenever you want to dive into a topic! What can I help you with today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 😄 Channel is open and clear! Ready whenever you are—what can I help you with today?"
+    },
+    {
+        "role": "User",
+        "text": "hey aura"
+    },
+    {
+        "role": "AURA",
+        "text": "Hey Avirup! 📡 Still online and operational! Whenever you're ready, what can I help you with today?"
     }
 ]
